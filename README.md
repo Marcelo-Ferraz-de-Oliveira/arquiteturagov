@@ -139,6 +139,10 @@ A imagem roda com usuário sem privilégios, recebe a configuração por variáv
 4. Para tarefas assíncronas, implemente `ProcessadorTarefa` com `@Qualifier(<Nome>Banco.MODULO)`.
 5. Use o prefixo `/api/v1/<nome>` e, para rotas sem login, `/api/v1/public/<nome>`.
 
+## Desenvolvimento com IA
+
+As regras do projeto para agentes de IA (convenções obrigatórias, armadilhas conhecidas e critério de pronto) estão em [AGENTS.md](AGENTS.md), lido automaticamente por ferramentas como Codex, Copilot e Cursor. O [CLAUDE.md](CLAUDE.md) apenas importa esse arquivo, para que o Claude Code siga as mesmas regras. Ao mudar uma convenção, atualize o `AGENTS.md`.
+
 ## Licença
 
 Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
