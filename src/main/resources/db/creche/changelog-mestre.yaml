@@ -1,0 +1,3 @@
+databaseChangeLog:
+  - include: { file: db/plataforma/001-infraestrutura-modulo.yaml }
+  - include: { file: db/creche/001-unidade-e-inscricao.yaml }

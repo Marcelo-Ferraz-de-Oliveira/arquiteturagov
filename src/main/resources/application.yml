@@ -1,0 +1,97 @@
+# Configuração padrão para desenvolvimento local. Em outros ambientes, sobrescreva por variáveis de
+# ambiente (por exemplo, APP_BANCOS_IPTU_URL). Nenhum segredo real deve ser versionado aqui.
+server:
+  port: ${PORTA:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: arquiteturagov
+  # Cada módulo cria e migra o próprio banco (ver *BancoConfig); a configuração automática fica desligada.
+  liquibase:
+    enabled: false
+  jpa:
+    open-in-view: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Qualquer provedor OpenID Connect (por exemplo, um realm do Keycloak).
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8180/realms/prefeitura}
+          audiences: ${JWT_AUDIENCE:arquiteturagov}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USUARIO:}
+    password: ${SMTP_SENHA:}
+
+app:
+  agendamentos:
+    habilitados: true
+  cors:
+    origens-permitidas: ${CORS_ORIGENS:http://localhost:4200}
+  armazenamento:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    regiao: ${S3_REGIAO:us-east-1}
+    chave-acesso: ${S3_CHAVE_ACESSO:minioadmin}
+    chave-secreta: ${S3_CHAVE_SECRETA:minioadmin}
+    bucket: ${S3_BUCKET:documentos}
+    validade-url: 15m
+    tamanho-maximo: 10485760
+  bancos:
+    iptu:
+      url: ${APP_BANCOS_IPTU_URL:jdbc:postgresql://localhost:5432/iptu}
+      usuario: ${APP_BANCOS_IPTU_USUARIO:postgres}
+      senha: ${APP_BANCOS_IPTU_SENHA:postgres}
+      tamanho-maximo-pool: 10
+    creche:
+      url: ${APP_BANCOS_CRECHE_URL:jdbc:postgresql://localhost:5432/creche}
+      usuario: ${APP_BANCOS_CRECHE_USUARIO:postgres}
+      senha: ${APP_BANCOS_CRECHE_SENHA:postgres}
+      tamanho-maximo-pool: 10
+  iptu:
+    emissor-guias:
+      modo: ${IPTU_EMISSOR_MODO:SIMULADO}
+      url: ${IPTU_EMISSOR_URL:}
+      tempo-limite: 30s
+    fila:
+      intervalo-ms: 5000
+      lote: 10
+      prazo-reserva: 5m
+      espera-base: 1m
+      maximo-tentativas: 5
+      threads: 2
+  creche:
+    idade-maxima-meses: 47
+    renda-per-capita-referencia: 1500.00
+    dias-para-matricula: 10
+    remetente-email: ${CRECHE_EMAIL_REMETENTE:nao-responda@prefeitura.exemplo}
+    fila:
+      intervalo-ms: 5000
+      lote: 20
+      prazo-reserva: 2m
+      espera-base: 5m
+      maximo-tentativas: 8
+      threads: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles:
+        http.server.requests: 0.5,0.9,0.95,0.99
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    br.gov.arquiteturagov: ${LOG_NIVEL:INFO}

@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: creche-001-unidade-educacional
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: unidade_educacional
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: codigo, type: VARCHAR(20), constraints: { nullable: false, unique: true, uniqueConstraintName: uk_unidade_codigo } }
+              - column: { name: nome, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: endereco, type: VARCHAR(300), constraints: { nullable: false } }
+              - column: { name: vagas, type: INTEGER, constraints: { nullable: false } }
+
+  - changeSet:
+      id: creche-002-inscricao
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: inscricao
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: protocolo, type: VARCHAR(20), constraints: { nullable: false, unique: true, uniqueConstraintName: uk_inscricao_protocolo } }
+              - column: { name: unidade_id, type: BIGINT, constraints: { nullable: false, foreignKeyName: fk_inscricao_unidade, references: unidade_educacional(id) } }
+              - column: { name: nome_crianca, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: data_nascimento, type: DATE, constraints: { nullable: false } }
+              - column: { name: cpf_responsavel, type: VARCHAR(11), constraints: { nullable: false } }
+              - column: { name: nome_responsavel, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: email_responsavel, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: renda_familiar, type: "NUMERIC(15,2)", constraints: { nullable: false } }
+              - column: { name: pessoas_familia, type: INTEGER, constraints: { nullable: false } }
+              - column: { name: irmao_na_unidade, type: BOOLEAN, constraints: { nullable: false } }
+              - column: { name: documento_chave, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: situacao, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: pontuacao, type: INTEGER }
+              - column: { name: posicao, type: INTEGER }
+              - column: { name: motivo_decisao, type: VARCHAR(2000) }
+              - column: { name: inscrita_em, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: convocada_em, type: TIMESTAMP WITH TIME ZONE }
+              - column: { name: prazo_matricula, type: DATE }
+              - column: { name: notificada_em, type: TIMESTAMP WITH TIME ZONE }
+        - createIndex:
+            tableName: inscricao
+            indexName: ix_inscricao_unidade_situacao
+            columns:
+              - column: { name: unidade_id }
+              - column: { name: situacao }
+        - createIndex:
+            tableName: inscricao
+            indexName: ix_inscricao_cpf_responsavel
+            columns:
+              - column: { name: cpf_responsavel }
+        - createTable:
+            tableName: inscricao_aud
+            remarks: Versões da inscrição gravadas pelo Hibernate Envers (sem pontuação e posição)
+            columns:
+              - column: { name: id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: rev, type: BIGINT, constraints: { nullable: false, foreignKeyName: fk_inscricao_aud_revisao, references: revisao(id) } }
+              - column: { name: revtype, type: SMALLINT }
+              - column: { name: protocolo, type: VARCHAR(20) }
+              - column: { name: unidade_id, type: BIGINT }
+              - column: { name: nome_crianca, type: VARCHAR(200) }
+              - column: { name: data_nascimento, type: DATE }
+              - column: { name: cpf_responsavel, type: VARCHAR(11) }
+              - column: { name: nome_responsavel, type: VARCHAR(200) }
+              - column: { name: email_responsavel, type: VARCHAR(200) }
+              - column: { name: renda_familiar, type: "NUMERIC(15,2)" }
+              - column: { name: pessoas_familia, type: INTEGER }
+              - column: { name: irmao_na_unidade, type: BOOLEAN }
+              - column: { name: documento_chave, type: VARCHAR(200) }
+              - column: { name: situacao, type: VARCHAR(20) }
+              - column: { name: motivo_decisao, type: VARCHAR(2000) }
+              - column: { name: inscrita_em, type: TIMESTAMP WITH TIME ZONE }
+              - column: { name: convocada_em, type: TIMESTAMP WITH TIME ZONE }
+              - column: { name: prazo_matricula, type: DATE }
+        - addPrimaryKey:
+            tableName: inscricao_aud
+            columnNames: id, rev
+            constraintName: pk_inscricao_aud

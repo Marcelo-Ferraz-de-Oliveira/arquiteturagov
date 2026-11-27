@@ -1,0 +1,65 @@
+databaseChangeLog:
+  - changeSet:
+      id: iptu-004-pedido-isencao
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: pedido_isencao
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: lancamento_id, type: BIGINT, constraints: { nullable: false, foreignKeyName: fk_pedido_isencao_lancamento, references: lancamento(id) } }
+              - column: { name: cpf_requerente, type: VARCHAR(11), constraints: { nullable: false } }
+              - column: { name: motivo, type: VARCHAR(40), constraints: { nullable: false } }
+              - column: { name: justificativa, type: VARCHAR(2000), constraints: { nullable: false } }
+              - column: { name: documento_chave, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: situacao, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: fundamento_decisao, type: VARCHAR(2000) }
+              - column: { name: aberto_em, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: decidido_em, type: TIMESTAMP WITH TIME ZONE }
+        - sql:
+            comment: No máximo um pedido em análise por lançamento
+            sql: >
+              CREATE UNIQUE INDEX uk_pedido_isencao_em_analise ON pedido_isencao (lancamento_id)
+              WHERE situacao = 'EM_ANALISE'
+        - createTable:
+            tableName: pedido_isencao_aud
+            remarks: Versões do pedido gravadas pelo Hibernate Envers
+            columns:
+              - column: { name: id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: rev, type: BIGINT, constraints: { nullable: false, foreignKeyName: fk_pedido_isencao_aud_revisao, references: revisao(id) } }
+              - column: { name: revtype, type: SMALLINT }
+              - column: { name: lancamento_id, type: BIGINT }
+              - column: { name: cpf_requerente, type: VARCHAR(11) }
+              - column: { name: motivo, type: VARCHAR(40) }
+              - column: { name: justificativa, type: VARCHAR(2000) }
+              - column: { name: documento_chave, type: VARCHAR(200) }
+              - column: { name: situacao, type: VARCHAR(20) }
+              - column: { name: fundamento_decisao, type: VARCHAR(2000) }
+              - column: { name: aberto_em, type: TIMESTAMP WITH TIME ZONE }
+              - column: { name: decidido_em, type: TIMESTAMP WITH TIME ZONE }
+        - addPrimaryKey:
+            tableName: pedido_isencao_aud
+            columnNames: id, rev
+            constraintName: pk_pedido_isencao_aud
+
+  - changeSet:
+      id: iptu-005-guia-pagamento
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: guia_pagamento
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: lancamento_id, type: BIGINT, constraints: { nullable: false, foreignKeyName: fk_guia_pagamento_lancamento, references: lancamento(id) } }
+              - column: { name: situacao, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: identificador_externo, type: VARCHAR(100) }
+              - column: { name: codigo_barras, type: VARCHAR(60) }
+              - column: { name: linha_digitavel, type: VARCHAR(80) }
+              - column: { name: erro, type: VARCHAR(1000) }
+              - column: { name: solicitada_em, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: emitida_em, type: TIMESTAMP WITH TIME ZONE }
+        - createIndex:
+            tableName: guia_pagamento
+            indexName: ix_guia_pagamento_lancamento
+            columns:
+              - column: { name: lancamento_id }

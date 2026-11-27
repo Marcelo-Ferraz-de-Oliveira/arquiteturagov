@@ -1,0 +1,75 @@
+# Tabelas de infraestrutura criadas no banco de CADA módulo.
+# Ficam junto das tabelas de negócio para participar das mesmas transações:
+# trilha de ações, fila de tarefas, bloqueios de rotinas agendadas e revisões do Envers.
+databaseChangeLog:
+  - changeSet:
+      id: plataforma-001-registro-acao
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: registro_acao
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: tipo, type: VARCHAR(60), constraints: { nullable: false } }
+              - column: { name: entidade, type: VARCHAR(60), constraints: { nullable: false } }
+              - column: { name: entidade_id, type: VARCHAR(60), constraints: { nullable: false } }
+              - column: { name: descricao, type: VARCHAR(1000), constraints: { nullable: false } }
+              - column: { name: estado_anterior, type: TEXT }
+              - column: { name: autor, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: momento, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+        - createIndex:
+            tableName: registro_acao
+            indexName: ix_registro_acao_entidade
+            columns:
+              - column: { name: entidade }
+              - column: { name: entidade_id }
+
+  - changeSet:
+      id: plataforma-002-tarefa
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: tarefa
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true } }
+              - column: { name: tipo, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: chave_idempotencia, type: VARCHAR(200), constraints: { nullable: false, unique: true, uniqueConstraintName: uk_tarefa_chave_idempotencia } }
+              - column: { name: payload, type: TEXT, constraints: { nullable: false } }
+              - column: { name: situacao, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: tentativas, type: INTEGER, constraints: { nullable: false } }
+              - column: { name: maximo_tentativas, type: INTEGER, constraints: { nullable: false } }
+              - column: { name: token_execucao, type: UUID }
+              - column: { name: reservada_ate, type: TIMESTAMP WITH TIME ZONE }
+              - column: { name: proxima_execucao, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: ultimo_erro, type: VARCHAR(1000) }
+              - column: { name: criada_em, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: encerrada_em, type: TIMESTAMP WITH TIME ZONE }
+        - sql:
+            comment: Índice parcial só com tarefas em aberto, que são as consultadas pelo despachante
+            sql: >
+              CREATE INDEX ix_tarefa_abertas ON tarefa (situacao, proxima_execucao, criada_em)
+              WHERE situacao IN ('PENDENTE', 'EM_PROCESSAMENTO')
+
+  - changeSet:
+      id: plataforma-003-bloqueio-agendamento
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: bloqueio_agendamento
+            columns:
+              - column: { name: rotina, type: VARCHAR(100), constraints: { primaryKey: true } }
+              - column: { name: bloqueado_ate, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: dono, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: adquirido_em, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+
+  - changeSet:
+      id: plataforma-004-revisao
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: revisao
+            remarks: Revisões do Hibernate Envers, com o autor de cada alteração
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: momento, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: autor, type: VARCHAR(100), constraints: { nullable: false } }

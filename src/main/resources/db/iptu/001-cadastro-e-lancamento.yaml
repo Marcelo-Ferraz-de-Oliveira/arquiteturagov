@@ -1,0 +1,65 @@
+databaseChangeLog:
+  - changeSet:
+      id: iptu-001-imovel
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: imovel
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: inscricao, type: VARCHAR(30), constraints: { nullable: false, unique: true, uniqueConstraintName: uk_imovel_inscricao } }
+              - column: { name: endereco, type: VARCHAR(300), constraints: { nullable: false } }
+              - column: { name: finalidade, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: valor_venal, type: "NUMERIC(15,2)", constraints: { nullable: false } }
+              - column: { name: cpf_proprietario, type: VARCHAR(11), constraints: { nullable: false } }
+              - column: { name: nome_proprietario, type: VARCHAR(200), constraints: { nullable: false } }
+        - createIndex:
+            tableName: imovel
+            indexName: ix_imovel_cpf_proprietario
+            columns:
+              - column: { name: cpf_proprietario }
+
+  - changeSet:
+      id: iptu-002-faixa-aliquota
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: faixa_aliquota
+            remarks: Alíquotas por exercício (parâmetro de lei municipal, editável sem nova versão do sistema)
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: exercicio, type: INTEGER, constraints: { nullable: false } }
+              - column: { name: finalidade, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: valor_venal_ate, type: "NUMERIC(15,2)" }
+              - column: { name: aliquota, type: "NUMERIC(7,6)", constraints: { nullable: false } }
+        - sql:
+            comment: Faixas de exemplo para os exercícios de 2025 a 2030
+            sql: >
+              INSERT INTO faixa_aliquota (exercicio, finalidade, valor_venal_ate, aliquota)
+              SELECT e, f.finalidade, f.ate, f.aliquota
+              FROM generate_series(2025, 2030) AS e
+              CROSS JOIN (VALUES ('RESIDENCIAL', 150000.00, 0.008000),
+                                 ('RESIDENCIAL', 500000.00, 0.010000),
+                                 ('RESIDENCIAL', NULL, 0.012000),
+                                 ('NAO_RESIDENCIAL', NULL, 0.015000)) AS f(finalidade, ate, aliquota)
+
+  - changeSet:
+      id: iptu-003-lancamento
+      author: arquiteturagov
+      changes:
+        - createTable:
+            tableName: lancamento
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: imovel_id, type: BIGINT, constraints: { nullable: false, foreignKeyName: fk_lancamento_imovel, references: imovel(id) } }
+              - column: { name: exercicio, type: INTEGER, constraints: { nullable: false } }
+              - column: { name: valor_venal, type: "NUMERIC(15,2)", constraints: { nullable: false } }
+              - column: { name: aliquota, type: "NUMERIC(7,6)", constraints: { nullable: false } }
+              - column: { name: valor, type: "NUMERIC(15,2)", constraints: { nullable: false } }
+              - column: { name: vencimento, type: DATE, constraints: { nullable: false } }
+              - column: { name: isento, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: lancado_em, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: lancamento
+            columnNames: imovel_id, exercicio
+            constraintName: uk_lancamento_imovel_exercicio

@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include: { file: db/plataforma/001-infraestrutura-modulo.yaml }
+  - include: { file: db/iptu/001-cadastro-e-lancamento.yaml }
+  - include: { file: db/iptu/002-isencao-e-guia.yaml }
