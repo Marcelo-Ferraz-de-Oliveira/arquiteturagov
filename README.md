@@ -78,7 +78,7 @@ Em cada funcionalidade: entidade, repositório, serviço transacional, controlad
 | Papéis restritos à unidade ativa | `FiltroUnidadeAtiva` (cabeçalho `X-Unidade-Ativa`, claim `perfis`) |
 | Documentos sem passar pela API | `ArmazenamentoDocumentos`, `POST /api/v1/documentos/url-envio` |
 | Rotas públicas sob prefixo único | `/api/v1/public/**`, `ConsultaPublicaInscricaoController` |
-| Erro padronizado | `TratadorGlobalErros`, `ErroResposta` |
+| Erro padronizado (RFC 9457) | `TratadorGlobalErros` (devolve `ProblemDetail`; campos de validação em `campos`) |
 
 ## Segurança e perfis
 

@@ -112,7 +112,7 @@ class CrecheFluxoIntegracaoTest extends TesteIntegracaoBase {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(corpo(dadosInscricao(unidadeId, "Velho", LocalDate.now().minusYears(5), 3000, 3))))
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.mensagem").value(org.hamcrest.Matchers.containsString("idade máxima")));
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("idade máxima")));
 
         LocalDate nascimento = LocalDate.now().minusMonths(10);
         mvc.perform(como(post("/api/v1/creche/inscricoes"), responsavelA).contentType(MediaType.APPLICATION_JSON)

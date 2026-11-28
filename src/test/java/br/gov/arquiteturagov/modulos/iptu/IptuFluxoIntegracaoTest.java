@@ -154,7 +154,7 @@ class IptuFluxoIntegracaoTest extends TesteIntegracaoBase {
         mvc.perform(como(post("/api/v1/iptu/imoveis"), analista, UNIDADE_FAZENDA)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"inscricao\": \"\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem").value("Dados inválidos"))
+                .andExpect(jsonPath("$.detail").value("Dados inválidos"))
                 .andExpect(jsonPath("$.campos[?(@.campo == 'cpfProprietario')]").exists());
     }
 
