@@ -49,21 +49,21 @@ class IptuFluxoIntegracaoTest extends TesteIntegracaoBase {
     void usuarios() {
         cpfProprietario = String.valueOf(10_000_000_000L + System.nanoTime() % 89_999_999_999L);
         analista = usuario("analista-iptu", "Ana Analista", "11111111111",
-                Map.of(UNIDADE_FAZENDA, List.of("IPTU_ANALISTA")));
-        proprietario = usuario("prop-" + cpfProprietario, "Paulo Proprietário", cpfProprietario, Map.of());
-        outroCidadao = usuario("outro", "Olga Outra", "99999999999", Map.of());
+                List.of("IPTU_ANALISTA"));
+        proprietario = usuario("prop-" + cpfProprietario, "Paulo Proprietário", cpfProprietario, List.of());
+        outroCidadao = usuario("outro", "Olga Outra", "99999999999", List.of());
     }
 
     @Test
     void lancaExercicioEmiteGuiaPelaFilaEDefereIsencao() throws Exception {
         String inscricao = "INSC-" + cpfProprietario;
-        mvc.perform(como(post("/api/v1/iptu/imoveis"), analista, UNIDADE_FAZENDA)
+        mvc.perform(como(post("/api/v1/iptu/imoveis"), analista)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(corpo(Map.of("inscricao", inscricao, "endereco", "Rua A, 10", "finalidade", "RESIDENCIAL",
                         "valorVenal", 200000, "cpfProprietario", cpfProprietario, "nomeProprietario", "Paulo"))))
                 .andExpect(status().isCreated());
 
-        mvc.perform(como(post("/api/v1/iptu/lancamentos/exercicios/" + EXERCICIO), analista, UNIDADE_FAZENDA)
+        mvc.perform(como(post("/api/v1/iptu/lancamentos/exercicios/" + EXERCICIO), analista)
                 .param("vencimento", EXERCICIO + "-03-31"))
                 .andExpect(status().isOk());
 
@@ -105,12 +105,7 @@ class IptuFluxoIntegracaoTest extends TesteIntegracaoBase {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
         long pedidoId = pedido.get("id").asLong();
 
-        // Sem unidade ativa, o analista é só cidadão.
         mvc.perform(como(post("/api/v1/iptu/isencoes/" + pedidoId + "/deferimento"), analista)
-                .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isForbidden());
-
-        mvc.perform(como(post("/api/v1/iptu/isencoes/" + pedidoId + "/deferimento"), analista, UNIDADE_FAZENDA)
                 .contentType(MediaType.APPLICATION_JSON).content(corpo(Map.of("fundamento", "Requisitos atendidos"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("DEFERIDO"));
@@ -119,12 +114,12 @@ class IptuFluxoIntegracaoTest extends TesteIntegracaoBase {
                 .andExpect(jsonPath("$.isento").value(true));
 
         // Decisão final não pode ser alterada.
-        mvc.perform(como(post("/api/v1/iptu/isencoes/" + pedidoId + "/indeferimento"), analista, UNIDADE_FAZENDA)
+        mvc.perform(como(post("/api/v1/iptu/isencoes/" + pedidoId + "/indeferimento"), analista)
                 .contentType(MediaType.APPLICATION_JSON).content(corpo(Map.of("fundamento", "Engano"))))
                 .andExpect(status().isUnprocessableContent());
 
         // Envers: criação e deferimento, com autores.
-        mvc.perform(como(get("/api/v1/iptu/isencoes/" + pedidoId + "/versoes"), analista, UNIDADE_FAZENDA))
+        mvc.perform(como(get("/api/v1/iptu/isencoes/" + pedidoId + "/versoes"), analista))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].operacao").value("ADD"))
@@ -139,8 +134,11 @@ class IptuFluxoIntegracaoTest extends TesteIntegracaoBase {
     }
 
     @Test
-    void unidadeQueNaoConstaDoTokenERecusada() throws Exception {
-        mvc.perform(como(get("/api/v1/iptu/imoveis"), analista, UNIDADE_EDUCACAO))
+    void cidadaoSemPapelDeAnalistaNaoCadastraImovel() throws Exception {
+        mvc.perform(como(post("/api/v1/iptu/imoveis"), proprietario)
+                .contentType(MediaType.APPLICATION_JSON).content(corpo(Map.of("inscricao", "CID-0001", "endereco", "Rua C, 5",
+                        "finalidade", "RESIDENCIAL", "valorVenal", 100000, "cpfProprietario", "98765432100",
+                        "nomeProprietario", "Cidadão Comum"))))
                 .andExpect(status().isForbidden());
     }
 
@@ -151,7 +149,7 @@ class IptuFluxoIntegracaoTest extends TesteIntegracaoBase {
 
     @Test
     void dadosInvalidosDevolvemErroPadronizado() throws Exception {
-        mvc.perform(como(post("/api/v1/iptu/imoveis"), analista, UNIDADE_FAZENDA)
+        mvc.perform(como(post("/api/v1/iptu/imoveis"), analista)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"inscricao\": \"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Dados inválidos"))

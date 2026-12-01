@@ -75,20 +75,20 @@ Em cada funcionalidade: entidade, repositório, serviço transacional, controlad
 | Falha transitória × definitiva × incerta | `EmissorGuiasHttp`, `FalhaDefinitivaException`, `ResultadoIncertoException` |
 | Bloqueio de rotina agendada entre réplicas | `BloqueioAgendamento`, `IptuAgendamentos`, `CrecheAgendamentos` |
 | Integração simulada proibida em produção | `IptuIntegracaoConfig` (perfil `producao`) |
-| Papéis restritos à unidade ativa | `FiltroUnidadeAtiva` (cabeçalho `X-Unidade-Ativa`, claim `perfis`) |
+| Papéis do realm como autoridades | `SegurancaConfig` (claim `realm_access.roles`) |
 | Documentos sem passar pela API | `ArmazenamentoDocumentos`, `POST /api/v1/documentos/url-envio` |
 | Rotas públicas sob prefixo único | `/api/v1/public/**`, `ConsultaPublicaInscricaoController` |
 | Erro padronizado | `TratadorGlobalErros`, `ErroResposta` |
 
 ## Segurança e perfis
 
-O JWT deve trazer `sub`, `name`, `email`, `cpf` e o claim `perfis`, com os papéis por unidade:
+O JWT deve trazer `sub`, `name`, `email` e `cpf`, e os papéis do realm no claim `realm_access.roles`:
 
 ```json
-{ "perfis": { "FAZENDA": ["IPTU_ANALISTA"], "EDUCACAO": ["CRECHE_ANALISTA"] } }
+{ "realm_access": { "roles": ["IPTU_ANALISTA"] } }
 ```
 
-Todo usuário autenticado é `CIDADAO`. Para agir como analista, o cliente envia `X-Unidade-Ativa: FAZENDA`, e só os papéis dessa unidade passam a valer. Uma unidade que não consta do token é recusada com 403. Cidadãos só enxergam os próprios registros; para os demais, o recurso "não existe" (404).
+Todo usuário autenticado é `CIDADAO`, e cada papel do realm vira uma autoridade de mesmo nome. Não há seleção de unidade. Cidadãos só enxergam os próprios registros; para os demais, o recurso "não existe" (404).
 
 ## Executar localmente
 

@@ -17,7 +17,7 @@ spring:
       resourceserver:
         jwt:
           # Qualquer provedor OpenID Connect (por exemplo, um realm do Keycloak).
-          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8180/realms/prefeitura}
+          issuer-uri: ${JWT_ISSUER_URI:https://keycloak.local:8443/realms/prefeitura}
           audiences: ${JWT_AUDIENCE:arquiteturagov}
   mail:
     host: ${SMTP_HOST:localhost}

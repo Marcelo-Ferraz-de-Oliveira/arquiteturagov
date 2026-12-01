@@ -1,6 +1,9 @@
 package br.gov.arquiteturagov.plataforma.seguranca;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import org.springframework.security.core.GrantedAuthority;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +15,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -47,15 +49,25 @@ public class SegurancaConfig {
                                 "/v3/api-docs/**")
                         .permitAll()
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(conversorJwt())))
-                .addFilterAfter(new FiltroUnidadeAtiva(), BearerTokenAuthenticationFilter.class);
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(conversorJwt())));
         return http.build();
     }
 
-    /** Todo usuário autenticado é {@link Autoridades#CIDADAO}; papéis de unidade vêm do {@link FiltroUnidadeAtiva}. */
+    /**
+     * Autoridades do token: todo autenticado é {@link Autoridades#CIDADAO}, e os papéis do realm
+     * (claim {@code realm_access.roles}) viram autoridades com o mesmo nome.
+     */
     private static JwtAuthenticationConverter conversorJwt() {
         JwtAuthenticationConverter conversor = new JwtAuthenticationConverter();
-        conversor.setJwtGrantedAuthoritiesConverter(jwt -> List.of(new SimpleGrantedAuthority(Autoridades.CIDADAO)));
+        conversor.setJwtGrantedAuthoritiesConverter(jwt -> {
+            List<GrantedAuthority> autoridades = new ArrayList<>();
+            autoridades.add(new SimpleGrantedAuthority(Autoridades.CIDADAO));
+            if (jwt.getClaim("realm_access") instanceof Map<?, ?> acesso
+                    && acesso.get("roles") instanceof List<?> papeis) {
+                papeis.forEach(papel -> autoridades.add(new SimpleGrantedAuthority(String.valueOf(papel))));
+            }
+            return autoridades;
+        });
         return conversor;
     }
 

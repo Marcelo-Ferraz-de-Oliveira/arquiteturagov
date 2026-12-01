@@ -25,13 +25,11 @@ public class UsuarioAtual {
             return Optional.empty();
         }
         Jwt jwt = token.getToken();
-        String unidade = token.getDetails() instanceof FiltroUnidadeAtiva.UnidadeAtiva u ? u.sigla() : null;
         return Optional.of(new UsuarioAutenticado(
                 jwt.getSubject(),
                 jwt.getClaimAsString("name"),
                 jwt.getClaimAsString("email"),
-                jwt.getClaimAsString("cpf"),
-                unidade));
+                jwt.getClaimAsString("cpf")));
     }
 
     public boolean possui(String autoridade) {

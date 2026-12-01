@@ -2,7 +2,7 @@
 
 - **Banco:** `iptu` (`app.bancos.iptu`), migrado pelo Liquibase em `db/iptu/changelog-mestre.yaml`.
 - **Transações:** `@Transactional(IptuBanco.TRANSACOES)`. O banco guarda também a fila, os bloqueios, a trilha de ações e as revisões do Envers do módulo.
-- **Rotas:** `/api/v1/iptu/**`. Analistas atuam com `X-Unidade-Ativa` de uma unidade em que tenham o papel `IPTU_ANALISTA`.
+- **Rotas:** `/api/v1/iptu/**`. Analistas são usuários com o papel `IPTU_ANALISTA` no realm.
 
 ## Fluxos
 

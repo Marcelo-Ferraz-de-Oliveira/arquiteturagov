@@ -50,9 +50,9 @@ class CrecheFluxoIntegracaoTest extends TesteIntegracaoBase {
     @BeforeEach
     void usuarios() {
         analista = usuario("analista-creche", "Carla Analista", "22222222222",
-                Map.of(UNIDADE_EDUCACAO, List.of("CRECHE_ANALISTA")));
-        responsavelA = usuario("resp-a", "Responsável A", "33333333333", Map.of());
-        responsavelB = usuario("resp-b", "Responsável B", "44444444444", Map.of());
+                List.of("CRECHE_ANALISTA"));
+        responsavelA = usuario("resp-a", "Responsável A", "33333333333", List.of());
+        responsavelB = usuario("resp-b", "Responsável B", "44444444444", List.of());
     }
 
     @Test
@@ -66,7 +66,7 @@ class CrecheFluxoIntegracaoTest extends TesteIntegracaoBase {
         String protocoloB = b.get("protocolo").asString();
 
         for (long id : List.of(inscricaoA, inscricaoB)) {
-            mvc.perform(como(post("/api/v1/creche/inscricoes/" + id + "/deferimento"), analista, UNIDADE_EDUCACAO))
+            mvc.perform(como(post("/api/v1/creche/inscricoes/" + id + "/deferimento"), analista))
                     .andExpect(status().isOk());
         }
 
@@ -78,7 +78,7 @@ class CrecheFluxoIntegracaoTest extends TesteIntegracaoBase {
                 .andExpect(jsonPath("$.nomeCrianca").doesNotExist());
 
         // Pede 5 convocações, mas a unidade só tem 1 vaga.
-        mvc.perform(como(post("/api/v1/creche/unidades/" + unidadeId + "/convocacoes"), analista, UNIDADE_EDUCACAO)
+        mvc.perform(como(post("/api/v1/creche/unidades/" + unidadeId + "/convocacoes"), analista)
                 .contentType(MediaType.APPLICATION_JSON).content(corpo(Map.of("quantidade", 5))))
                 .andExpect(jsonPath("$.convocadas").value(1));
 
@@ -132,7 +132,7 @@ class CrecheFluxoIntegracaoTest extends TesteIntegracaoBase {
 
     private long criarUnidade(int vagas) throws Exception {
         String codigo = "U" + System.nanoTime() % 1_000_000_000L;
-        String resposta = mvc.perform(como(post("/api/v1/creche/unidades"), analista, UNIDADE_EDUCACAO)
+        String resposta = mvc.perform(como(post("/api/v1/creche/unidades"), analista)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(corpo(Map.of("codigo", codigo, "nome", "CEI " + codigo, "endereco", "Rua B, 20",
                         "vagas", vagas))))

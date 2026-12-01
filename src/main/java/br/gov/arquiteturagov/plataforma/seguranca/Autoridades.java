@@ -3,8 +3,8 @@ package br.gov.arquiteturagov.plataforma.seguranca;
 /**
  * Autoridades reconhecidas pela API.
  *
- * <p>{@link #CIDADAO} é concedida a todo usuário autenticado. As demais vêm do claim {@code perfis} do
- * JWT e só valem para a unidade informada no cabeçalho {@link FiltroUnidadeAtiva#CABECALHO}.
+ * <p>{@link #CIDADAO} é concedida a todo usuário autenticado. As demais vêm dos papéis do realm no
+ * token do Keycloak (claim {@code realm_access.roles}), com o nome exato da autoridade.
  */
 public final class Autoridades {
 

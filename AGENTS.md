@@ -35,7 +35,7 @@ API em monólito modular (Java 25, Spring Boot 4) para sistemas administrativos 
 - Rotina agendada de calendário roda dentro de `BloqueioAgendamento.executar(...)`, para não repetir em várias réplicas.
 
 ### Segurança e dados pessoais
-- Autorização por `@PreAuthorize("hasAuthority('...')")`. Papéis de unidade só valem com o cabeçalho `X-Unidade-Ativa`; todo autenticado é `CIDADAO`.
+- Autorização por `@PreAuthorize("hasAuthority('...')")`. Todo autenticado é `CIDADAO`; os papéis do realm do Keycloak (claim `realm_access.roles`) viram autoridades com o mesmo nome. Não há seleção de unidade.
 - Cidadão só enxerga os próprios registros. Para recurso alheio, devolva 404 (`RecursoNaoEncontradoException`), não 403.
 - Rotas sem login ficam apenas sob `/api/v1/public/**` e não devolvem dados pessoais.
 - Nunca registre em log CPF, nome, e-mail, token, senha ou corpo de requisição ou de resposta de serviço externo.

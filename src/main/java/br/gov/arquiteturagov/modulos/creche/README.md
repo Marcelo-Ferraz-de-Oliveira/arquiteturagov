@@ -2,7 +2,7 @@
 
 - **Banco:** `creche` (`app.bancos.creche`), migrado pelo Liquibase em `db/creche/changelog-mestre.yaml`. Independente do banco do IPTU.
 - **Transações:** `@Transactional(CrecheBanco.TRANSACOES)`.
-- **Rotas:** `/api/v1/creche/**` e, sem login, `/api/v1/public/creche/**`. Analistas atuam com `X-Unidade-Ativa` de uma unidade em que tenham o papel `CRECHE_ANALISTA`.
+- **Rotas:** `/api/v1/creche/**` e, sem login, `/api/v1/public/creche/**`. Analistas são usuários com o papel `CRECHE_ANALISTA` no realm.
 
 ## Fluxos
 

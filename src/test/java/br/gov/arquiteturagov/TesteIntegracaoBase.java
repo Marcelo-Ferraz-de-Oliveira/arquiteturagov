@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import br.gov.arquiteturagov.plataforma.documento.ArmazenamentoDocumentos;
-import br.gov.arquiteturagov.plataforma.seguranca.FiltroUnidadeAtiva;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -36,8 +36,6 @@ import tools.jackson.databind.json.JsonMapper;
 @AutoConfigureMockMvc
 public abstract class TesteIntegracaoBase {
 
-    protected static final String UNIDADE_FAZENDA = "FAZENDA";
-    protected static final String UNIDADE_EDUCACAO = "EDUCACAO";
 
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("iptu");
@@ -79,7 +77,7 @@ public abstract class TesteIntegracaoBase {
     protected JavaMailSender email;
 
     /** Registra um usuário de teste e devolve o token que o representa. */
-    protected String usuario(String id, String nome, String cpf, Map<String, ?> perfis) {
+    protected String usuario(String id, String nome, String cpf, List<String> papeis) {
         String token = "token-" + id;
         Jwt jwt = Jwt.withTokenValue(token)
                 .header("alg", "none")
@@ -87,7 +85,7 @@ public abstract class TesteIntegracaoBase {
                 .claim("name", nome)
                 .claim("email", id + "@exemplo.gov.br")
                 .claim("cpf", cpf)
-                .claim(FiltroUnidadeAtiva.CLAIM_PERFIS, perfis)
+                .claim("realm_access", Map.of("roles", papeis))
                 .issuedAt(Instant.now())
                 .expiresAt(Instant.now().plusSeconds(3600))
                 .build();
@@ -97,11 +95,6 @@ public abstract class TesteIntegracaoBase {
 
     protected static MockHttpServletRequestBuilder como(MockHttpServletRequestBuilder requisicao, String token) {
         return requisicao.header("Authorization", "Bearer " + token);
-    }
-
-    protected static MockHttpServletRequestBuilder como(MockHttpServletRequestBuilder requisicao, String token,
-            String unidade) {
-        return como(requisicao, token).header(FiltroUnidadeAtiva.CABECALHO, unidade);
     }
 
     protected String corpo(Object objeto) {
